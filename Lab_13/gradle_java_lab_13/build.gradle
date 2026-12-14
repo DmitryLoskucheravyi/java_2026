@@ -1,0 +1,126 @@
+plugins {
+    id 'java'
+    id 'checkstyle'                                   // відповідність правилам написання коду
+    id 'pmd'                                          // статичний аналіз коду
+    id 'jacoco'                                       // покриття тестами
+    id 'com.github.spotbugs' version '6.0.26'         // пошук багів (наступник FindBugs)
+}
+
+group = 'loskucheriavyi'
+version = '1.0.0'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.12'
+    testImplementation 'org.mockito:mockito-core:1.9.5'
+    testImplementation 'org.assertj:assertj-core:3.11.1'
+    testImplementation 'pl.pragmatists:JUnitParams:1.1.0'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+test {
+    useJUnit {
+        // набір AllTestsSuite повторно запустив би ті самі тести
+        exclude '**/AllTestsSuite.class'
+    }
+    // cglib у Mockito 1.9.5 на JDK 17+
+    jvmArgs '--add-opens', 'java.base/java.lang=ALL-UNNAMED'
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+    }
+    finalizedBy jacocoTestReport                      // звіт покриття одразу після тестів
+}
+
+jacoco {
+    toolVersion = '0.8.12'
+}
+
+jacocoTestReport {
+    dependsOn test
+    reports {
+        html.required = true
+        xml.required = true
+    }
+}
+
+checkstyle {
+    toolVersion = '9.3'
+    configFile = file('config/checkstyle/checkstyle.xml')
+    maxWarnings = 0                                   // будь-яке порушення зупиняє збірку
+}
+checkstyleTest.enabled = false
+
+pmd {
+    toolVersion = '7.7.0'
+    ruleSets = ['rulesets/java/quickstart.xml']
+    consoleOutput = true
+}
+pmdTest.enabled = false
+
+spotbugs {
+    effort = com.github.spotbugs.snom.Effort.valueOf('MAX')
+    reportLevel = com.github.spotbugs.snom.Confidence.valueOf('LOW')
+    excludeFilter = file('config/spotbugs/exclude.xml')
+}
+spotbugsMain {
+    reports {
+        html.required = true
+    }
+}
+spotbugsTest.enabled = false
+
+jar {
+    manifest {
+        attributes 'Main-Class': 'com.education.ztu.Main',
+                'Implementation-Title': project.name,
+                'Implementation-Version': project.version
+    }
+}
+
+// Власний task: статистика вихідного коду проєкту
+tasks.register('projectInfo') {
+    group = 'lab 13'
+    description = 'Виводить кількість класів, рядків коду та тестових методів проєкту.'
+
+    // значення проєкту беремо на етапі конфігурації: звертатися до project у doLast не рекомендовано
+    def title = "${project.name} ${project.version} (group ${project.group})"
+    def javaInfo = "release ${compileJava.options.release.get()}, JDK ${System.getProperty('java.version')}, " +
+            "Gradle ${gradle.gradleVersion}"
+    def mainTree = fileTree('src/main/java') { include '**/*.java' }
+    def testTree = fileTree('src/test/java') { include '**/*.java' }
+    def jarFileProvider = tasks.named('jar').flatMap { it.archiveFile }
+    def projectDir = layout.projectDirectory.asFile
+
+    doLast {
+        def countLines = { File f -> f.readLines('UTF-8').count { it.trim() && !it.trim().startsWith('//') } }
+        def mainFiles = mainTree.files.sort { it.name }
+        def testFiles = testTree.files.sort { it.name }
+
+        println "Проєкт: ${title}"
+        println "Java: ${javaInfo}"
+        println ''
+        println String.format('%-32s %8s', 'Основний код', 'рядків')
+        mainFiles.each { println String.format('  %-30s %8d', it.name, countLines(it)) }
+        println String.format('%-32s %8s %8s', 'Тести', 'рядків', 'тестів')
+        int totalTests = 0
+        testFiles.each {
+            int tests = it.text.count('@Test')
+            totalTests += tests
+            println String.format('  %-30s %8d %8d', it.name, countLines(it), tests)
+        }
+        println ''
+        println "Разом: ${mainFiles.size()} файлів коду (${mainFiles.sum { countLines(it) }} рядків), " +
+                "${testFiles.size()} тестових класів, ${totalTests} тестових методів"
+        def jarFile = jarFileProvider.get().asFile
+        println jarFile.exists()
+                ? "Jar: ${projectDir.toPath().relativize(jarFile.toPath())} (${jarFile.length()} байт)"
+                : 'Jar ще не зібрано — виконайте gradle build'
+    }
+}

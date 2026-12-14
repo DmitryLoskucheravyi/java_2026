@@ -1,0 +1,22 @@
+# IntelliJ IDEA
+.idea/workspace.xml
+.idea/shelf/
+out/
+*.class
+
+# Maven / Gradle
+target/
+build/
+.gradle/
+
+# Логи та тимчасові файли
+logs/
+*.log
+.DS_Store
+
+# Файли, що створюють програми під час запуску
+Lab_6/directory_for_files/
+Lab_10/files/team.json
+Lab_10/files/team.ser
+Lab_10/files/teams_updated.xml
+~$*.docx

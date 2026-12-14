@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+
+    <title th:text="${title}"></title>
+</head>
+<body>
+<section class="vh-100" style="background-color: #3da2c3;">
+    <div class="container py-5 h-100">
+        <div class="row d-flex justify-content-center align-items-center h-100">
+            <div class="col col-lg-8 col-xl-6">
+                <div class="card rounded-3">
+                    <div class="card-body p-4">
+
+                        <p class="mb-2">
+                            <span class="h2 me-2">TODO list</span>
+                        </p>
+
+                        <!-- повідомлення після redirect (flash-атрибут) -->
+                        <div class="alert alert-success py-2" th:if="${message}" th:text="${message}"></div>
+
+                        <!-- фільтр за статусом: /todo/filter?completed=... -->
+                        <div class="btn-group btn-group-sm mb-3">
+                            <a class="btn btn-outline-secondary" th:classappend="${filter == null} ? 'active'"
+                               th:href="@{/}">Усі</a>
+                            <a class="btn btn-outline-secondary" th:classappend="${filter == false} ? 'active'"
+                               th:href="@{/todo/filter(completed=false)}">Активні</a>
+                            <a class="btn btn-outline-secondary" th:classappend="${filter == true} ? 'active'"
+                               th:href="@{/todo/filter(completed=true)}">Виконані</a>
+                        </div>
+
+                        <p class="text-muted" th:if="${#lists.isEmpty(todos)}">Список порожній</p>
+
+                        <ul class="list-group rounded-0 pb-2" th:if="${not #lists.isEmpty(todos)}">
+                            <li class="list-group-item border-0 d-flex align-items-center ps-0" th:each="t: ${todos}">
+                                <!-- зміна статусу: чекбокс надсилає POST /todo/{id}/toggle -->
+                                <form method="post" th:action="@{/todo/{id}/toggle(id=${t.id})}">
+                                    <input class="form-check-input me-3" type="checkbox" aria-label="Виконано"
+                                           th:checked="${t.completed}" onchange="this.form.submit()"/>
+                                </form>
+                                <s class="flex-fill" th:if="${t.completed}" th:text="${t.data}"></s>
+                                <span class="flex-fill" th:if="${not t.completed}" th:text="${t.data}"></span>
+
+                                <a class="btn btn-sm btn-outline-primary ms-2"
+                                   th:href="@{/todo/{id}/edit(id=${t.id})}">Редагувати</a>
+                                <!-- th:method="delete" додає приховане поле _method=delete -->
+                                <form th:action="@{/todo/{id}(id=${t.id})}" th:method="delete">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger ms-2">Видалити</button>
+                                </form>
+                            </li>
+                        </ul>
+
+                        <div class="row d-flex justify-content-center align-items-center h-100">
+
+                            <form class="d-flex justify-content-center align-items-center mb-4" method="POST" th:object="${todo}" th:action="@{/}">
+                                <div data-mdb-input-init class="form-outline flex-fill">
+                                    <input type="text" id="form2" class="form-control" th:field="*{data}" placeholder="Нове завдання"/>
+                                </div>
+                                <button type="submit" data-mdb-button-init data-mdb-ripple-init class="btn btn-info ms-2">Add</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Bootstrap Bundle with Popper -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tournament name="Кубок Житомирської політехніки" year="2026">
+    <team name="Dragon" league="schoolar">
+        <participant age="13">Ivan</participant>
+        <participant age="15">Mariya</participant>
+    </team>
+    <team name="Vpered" league="student">
+        <participant age="20">Mykola</participant>
+        <participant age="21">Viktoria</participant>
+    </team>
+    <team name="Robotyagi" league="employee">
+        <participant age="28">Andriy</participant>
+        <participant age="25">Oksana</participant>
+    </team>
+</tournament>

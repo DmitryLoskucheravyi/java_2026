@@ -1,0 +1,128 @@
+@startuml
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam dpi 140
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #FDFDFD
+  BorderColor #444444
+}
+title Ієрархія класів пакету com.education.ztu
+
+interface Human {
+  + sayFullName() : void
+  + sayAge() : void
+  + sayLocation() : void
+  + sayGender() : void
+  + getFullInfo() : String
+  + whoIAm() : void <<default>>
+}
+
+abstract class Person {
+  # firstName : String
+  # lastName : String
+  # age : int
+  # gender : Gender
+  # location : Location
+  + Person()
+  + Person(String, String, int, Gender, Location)
+  + {abstract} getOccupation() : String
+  + getFullInfo() : String
+  + getFullName() : String
+  + isAdult() : boolean
+}
+
+class Student {
+  - {static} counter : int
+  - university : String
+  - speciality : String
+  - course : int
+  - grades : int[]
+  + Student()
+  + Student(String, int, String)
+  + Student(String, String, int, Gender, Location, String, int, String)
+  + {static} showCounter() : int
+  + getOccupation() : String
+  + addGrade(int) : void
+  + getAverageGrade() : double
+  + nextCourse() : void
+}
+
+class Teacher {
+  - {static} counter : int
+  - university : String
+  - subject : String
+  - car : Car
+  - experience : int
+  + Teacher()
+  + Teacher(String, String, Car)
+  + Teacher(String, String, int, Gender, Location, String, String, Car)
+  + {static} showCounter() : int
+  + getOccupation() : String
+  + giveLecture(String) : void
+  + evaluate(Student, int) : void
+}
+
+class Employee {
+  - {static} counter : int
+  - company : String
+  - position : String
+  - car : Car
+  - salary : double
+  + Employee()
+  + Employee(String, String, Car)
+  + Employee(String, String, int, Gender, Location, String, String, Car)
+  + {static} showCounter() : int
+  + getOccupation() : String
+  + raiseSalary(double) : void
+  + goToWork() : void
+}
+
+class Car {
+  - brand : String
+  - engine : Engine
+  - mileage : int
+  + Car(String)
+  + engineIsRunning() : boolean
+  + drive(String) : void
+}
+
+class "Car.Engine" as Engine {
+  - engineWorks : boolean
+  + startEngine() : void
+  + stopEngine() : void
+  + isEngineWorks() : boolean
+}
+
+enum Location {
+  KIEV
+  ZHYTOMYR
+  VINNYTSYA
+  RIVNE
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+class Operation {
+  + {static} addition(int...) : int
+  + {static} subtraction(int...) : int
+  + {static} multiplication(int...) : long
+  + {static} division(int...) : double
+  + {static} average(int...) : float
+  + {static} maximum(int...) : int
+  + {static} minimum(int...) : int
+}
+
+Human <|.. Person
+Person <|-- Student
+Person <|-- Teacher
+Person <|-- Employee
+Person --> Gender
+Person --> Location
+Teacher o--> Car
+Employee o--> Car
+Car +-- Engine
+@enduml
